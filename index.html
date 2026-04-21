@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Compounding Calculator — Schbang</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=JetBrains+Mono:wght@300;400;500&family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0a0a0a;
+    --paper: #f4f1ea;
+    --cream: #e8e3d6;
+    --accent: #c9472b;
+    --gold: #b8933c;
+    --green: #2d4a2b;
+    --muted: #6b6658;
+    --line: #1a1a1a;
+    --grid: rgba(10, 10, 10, 0.06);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Inter Tight', sans-serif;
+    font-weight: 400;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  body {
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 48px 48px;
+    min-height: 100vh;
+    position: relative;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(ellipse at top right, rgba(201, 71, 43, 0.08), transparent 50%),
+                radial-gradient(ellipse at bottom left, rgba(184, 147, 60, 0.06), transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrap {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 48px 56px 96px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ---------- HEADER ---------- */
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding-bottom: 32px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 56px;
+  }
+
+  .mark {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .mark-dot {
+    width: 12px;
+    height: 12px;
+    background: var(--accent);
+    border-radius: 50%;
+  }
+
+  .mark-text {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+
+  .meta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-align: right;
+    line-height: 1.8;
+  }
+
+  /* ---------- HERO ---------- */
+  .hero {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 48px;
+    align-items: end;
+    margin-bottom: 72px;
+    padding-bottom: 48px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .hero h1 {
+    font-family: 'Fraunces', serif;
+    font-weight: 400;
+    font-size: clamp(56px, 9vw, 128px);
+    line-height: 0.92;
+    letter-spacing: -0.03em;
+    font-variation-settings: "opsz" 144;
+  }
+
+  .hero h1 em {
+    font-style: italic;
+    font-weight: 300;
+    color: var(--accent);
+  }
+
+  .hero-side {
+    max-width: 280px;
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.6;
+    padding-bottom: 16px;
+  }
+
+  .hero-side strong {
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  /* ---------- GRID LAYOUT ---------- */
+  .layout {
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    gap: 64px;
+    align-items: start;
+  }
+
+  /* ---------- INPUT PANEL ---------- */
+  .controls {
+    position: sticky;
+    top: 32px;
+    background: var(--cream);
+    border: 1px solid var(--line);
+    padding: 36px 32px;
+    box-shadow: 8px 8px 0 var(--ink);
+  }
+
+  .section-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .section-label::before {
+    content: "";
+    width: 24px;
+    height: 1px;
+    background: var(--ink);
+  }
+
+  .input-group {
+    margin-bottom: 28px;
+  }
+
+  .input-group:last-of-type {
+    margin-bottom: 0;
+  }
+
+  label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 8px;
+    color: var(--ink);
+  }
+
+  .input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  .prefix, .suffix {
+    position: absolute;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    pointer-events: none;
+  }
+
+  .prefix { left: 14px; }
+  .suffix { right: 14px; }
+
+  input[type="number"], input[type="text"] {
+    width: 100%;
+    padding: 14px 14px 14px 32px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--ink);
+    transition: all 0.2s ease;
+  }
+
+  input.no-prefix {
+    padding-left: 14px;
+    padding-right: 44px;
+  }
+
+  input:focus {
+    outline: none;
+    background: #fff;
+    box-shadow: 3px 3px 0 var(--accent);
+    transform: translate(-2px, -2px);
+  }
+
+  input[type="range"] {
+    width: 100%;
+    -webkit-appearance: none;
+    appearance: none;
+    height: 2px;
+    background: var(--ink);
+    margin-top: 12px;
+    cursor: pointer;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    background: var(--accent);
+    border: 2px solid var(--ink);
+    border-radius: 0;
+    cursor: pointer;
+    transition: transform 0.15s ease;
+  }
+
+  input[type="range"]::-webkit-slider-thumb:hover {
+    transform: scale(1.2);
+  }
+
+  input[type="range"]::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    background: var(--accent);
+    border: 2px solid var(--ink);
+    border-radius: 0;
+    cursor: pointer;
+  }
+
+  .range-row {
+    display: flex;
+    justify-content: space-between;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+
+  .divider {
+    height: 1px;
+    background: var(--ink);
+    margin: 32px -32px;
+    opacity: 0.15;
+  }
+
+  /* ---------- WITHDRAWALS ---------- */
+  .withdrawals-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .withdrawal-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .withdrawal-row input {
+    padding: 10px 10px 10px 10px;
+    font-size: 13px;
+  }
+
+  .withdrawal-row input.w-amt {
+    padding-left: 24px;
+  }
+
+  .withdrawal-row .w-prefix {
+    left: 10px;
+    font-size: 11px;
+  }
+
+  .w-input-wrap {
+    position: relative;
+  }
+
+  .remove-btn {
+    background: transparent;
+    border: 1px solid var(--ink);
+    width: 32px;
+    height: 32px;
+    cursor: pointer;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    transition: all 0.15s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .remove-btn:hover {
+    background: var(--accent);
+    color: var(--paper);
+    border-color: var(--accent);
+  }
+
+  .add-btn {
+    width: 100%;
+    padding: 12px;
+    background: var(--ink);
+    color: var(--paper);
+    border: none;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .add-btn:hover {
+    background: var(--accent);
+  }
+
+  /* ---------- RESULTS ---------- */
+  .results {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+  }
+
+  .headline-stat {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 48px 40px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .headline-stat::before {
+    content: "";
+    position: absolute;
+    top: -50%;
+    right: -20%;
+    width: 400px;
+    height: 400px;
+    background: radial-gradient(circle, rgba(201, 71, 43, 0.25), transparent 60%);
+  }
+
+  .headline-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    opacity: 0.6;
+    margin-bottom: 16px;
+    position: relative;
+  }
+
+  .headline-value {
+    font-family: 'Fraunces', serif;
+    font-weight: 300;
+    font-size: clamp(56px, 7vw, 92px);
+    line-height: 1;
+    letter-spacing: -0.03em;
+    font-variation-settings: "opsz" 144;
+    position: relative;
+  }
+
+  .headline-value .currency {
+    font-size: 0.5em;
+    opacity: 0.6;
+    vertical-align: top;
+    margin-right: 8px;
+    font-weight: 400;
+  }
+
+  .headline-sub {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    margin-top: 20px;
+    opacity: 0.7;
+    position: relative;
+    display: flex;
+    gap: 32px;
+    flex-wrap: wrap;
+  }
+
+  .headline-sub span strong {
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  /* ---------- STAT CARDS ---------- */
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+  }
+
+  .stat {
+    background: var(--paper);
+    padding: 28px 24px;
+  }
+
+  .stat-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+
+  .stat-value {
+    font-family: 'Fraunces', serif;
+    font-size: 36px;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+
+  .stat-value .currency {
+    font-size: 0.6em;
+    opacity: 0.5;
+    margin-right: 4px;
+  }
+
+  .stat-delta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--green);
+    margin-top: 8px;
+  }
+
+  /* ---------- CHART ---------- */
+  .chart-wrap {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    padding: 36px;
+    position: relative;
+  }
+
+  .chart-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 32px;
+  }
+
+  .chart-title {
+    font-family: 'Fraunces', serif;
+    font-size: 24px;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+  }
+
+  .chart-title em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .legend {
+    display: flex;
+    gap: 20px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .legend-swatch {
+    width: 14px;
+    height: 14px;
+    border: 1px solid var(--ink);
+  }
+
+  .legend-swatch.invested { background: var(--cream); }
+  .legend-swatch.gains { background: var(--accent); }
+  .legend-swatch.withdrawal { background: var(--gold); }
+
+  #chart {
+    width: 100%;
+    height: 360px;
+    display: block;
+  }
+
+  /* ---------- TABLE ---------- */
+  .table-wrap {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    overflow: hidden;
+  }
+
+  .table-header {
+    padding: 28px 36px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .table-title {
+    font-family: 'Fraunces', serif;
+    font-size: 22px;
+    font-weight: 400;
+  }
+
+  .table-scroll {
+    max-height: 480px;
+    overflow-y: auto;
+  }
+
+  .table-scroll::-webkit-scrollbar { width: 8px; }
+  .table-scroll::-webkit-scrollbar-track { background: var(--cream); }
+  .table-scroll::-webkit-scrollbar-thumb { background: var(--ink); }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+  }
+
+  thead {
+    position: sticky;
+    top: 0;
+    background: var(--cream);
+    z-index: 2;
+  }
+
+  th {
+    text-align: left;
+    padding: 14px 20px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    font-size: 10px;
+    color: var(--muted);
+    border-bottom: 1px solid var(--line);
+  }
+
+  th.num, td.num {
+    text-align: right;
+  }
+
+  td {
+    padding: 12px 20px;
+    border-bottom: 1px solid rgba(10, 10, 10, 0.06);
+  }
+
+  tr.withdrawal-row-table {
+    background: rgba(184, 147, 60, 0.1);
+  }
+
+  tr.withdrawal-row-table td {
+    color: var(--gold);
+    font-weight: 500;
+  }
+
+  /* ---------- FOOTER ---------- */
+  footer {
+    margin-top: 96px;
+    padding-top: 32px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    justify-content: space-between;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* ---------- RESPONSIVE ---------- */
+  @media (max-width: 1024px) {
+    .wrap { padding: 32px 24px 64px; }
+    .layout { grid-template-columns: 1fr; gap: 40px; }
+    .controls { position: static; box-shadow: 6px 6px 0 var(--ink); }
+    .hero { grid-template-columns: 1fr; gap: 24px; }
+    .hero-side { max-width: 100%; }
+    .stat-grid { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 600px) {
+    .wrap { padding: 24px 16px 48px; }
+    header { flex-direction: column; gap: 16px; }
+    .meta { text-align: left; }
+    .headline-stat { padding: 32px 24px; }
+    .chart-wrap { padding: 20px; }
+    .chart-header { flex-direction: column; gap: 16px; }
+  }
+
+  /* Animations */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .hero, .controls, .results > * {
+    animation: fadeUp 0.6s ease-out backwards;
+  }
+
+  .hero { animation-delay: 0.1s; }
+  .controls { animation-delay: 0.2s; }
+  .results > *:nth-child(1) { animation-delay: 0.3s; }
+  .results > *:nth-child(2) { animation-delay: 0.4s; }
+  .results > *:nth-child(3) { animation-delay: 0.5s; }
+  .results > *:nth-child(4) { animation-delay: 0.6s; }
+
+  .value-tick {
+    transition: all 0.3s ease;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="mark">
+      <div class="mark-dot"></div>
+      <div class="mark-text">Schbang · Wealth Tools</div>
+    </div>
+    <div class="meta">
+      Compounding Calculator<br>
+      v1.0 · Monthly SIP Model
+    </div>
+  </header>
+
+  <section class="hero">
+    <h1>The long<br>game, <em>plotted.</em></h1>
+    <div class="hero-side">
+      A calculator for <strong>systematic monthly investments</strong>, projected returns, and mid-course withdrawals. Built to answer one question: what does patience actually buy?
+    </div>
+  </section>
+
+  <div class="layout">
+
+    <!-- ========== CONTROLS ========== -->
+    <aside class="controls">
+      <div class="section-label">Inputs</div>
+
+      <div class="input-group">
+        <label for="monthly">Monthly Investment</label>
+        <div class="input-wrap">
+          <span class="prefix">₹</span>
+          <input type="number" id="monthly" value="50000" min="0" step="1000" />
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label for="years">Investment Period <span style="float:right;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--muted)"><span id="yearsDisplay">20</span> years</span></label>
+        <input type="range" id="years" value="20" min="1" max="40" step="1" />
+        <div class="range-row"><span>1 yr</span><span>40 yrs</span></div>
+      </div>
+
+      <div class="input-group">
+        <label for="rate">Expected Annual Return <span style="float:right;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--muted)"><span id="rateDisplay">12</span>%</span></label>
+        <input type="range" id="rate" value="12" min="1" max="25" step="0.5" />
+        <div class="range-row"><span>1%</span><span>25%</span></div>
+      </div>
+
+      <div class="input-group">
+        <label for="stepup">Annual Step-up <span style="float:right;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--muted)"><span id="stepupDisplay">0</span>%</span></label>
+        <input type="range" id="stepup" value="0" min="0" max="20" step="1" />
+        <div class="range-row"><span>0%</span><span>20%</span></div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="section-label">Withdrawals</div>
+      <div id="withdrawalsList" class="withdrawals-list"></div>
+      <button class="add-btn" id="addWithdrawal">+ Add Withdrawal</button>
+
+    </aside>
+
+    <!-- ========== RESULTS ========== -->
+    <main class="results">
+
+      <div class="headline-stat">
+        <div class="headline-label">Final Corpus · After Withdrawals</div>
+        <div class="headline-value"><span class="currency">₹</span><span id="finalValue">0</span></div>
+        <div class="headline-sub">
+          <span>Invested <strong id="totalInvested">₹0</strong></span>
+          <span>Gains <strong id="totalGains">₹0</strong></span>
+          <span>Withdrawn <strong id="totalWithdrawn">₹0</strong></span>
+        </div>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat">
+          <div class="stat-label">Multiple on Invested</div>
+          <div class="stat-value" id="multipleVal">0.0×</div>
+          <div class="stat-delta" id="cagrDelta">CAGR —</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Total Months</div>
+          <div class="stat-value" id="totalMonths">0</div>
+          <div class="stat-delta" id="sipSummary">—</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Peak Corpus</div>
+          <div class="stat-value"><span class="currency">₹</span><span id="peakVal">0</span></div>
+          <div class="stat-delta" id="peakYear">—</div>
+        </div>
+      </div>
+
+      <div class="chart-wrap">
+        <div class="chart-header">
+          <div class="chart-title">Corpus <em>trajectory</em></div>
+          <div class="legend">
+            <div class="legend-item"><div class="legend-swatch invested"></div>Invested</div>
+            <div class="legend-item"><div class="legend-swatch gains"></div>Gains</div>
+            <div class="legend-item"><div class="legend-swatch withdrawal"></div>Withdrawal</div>
+          </div>
+        </div>
+        <svg id="chart" viewBox="0 0 800 360" preserveAspectRatio="none"></svg>
+      </div>
+
+      <div class="table-wrap">
+        <div class="table-header">
+          <div class="table-title">Year-by-year breakdown</div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.15em;text-transform:uppercase;color:var(--muted)">All values in INR</div>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Year</th>
+                <th class="num">Invested (Yr)</th>
+                <th class="num">Cumulative Invested</th>
+                <th class="num">Gains (Yr)</th>
+                <th class="num">Withdrawn</th>
+                <th class="num">Corpus (End)</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <footer>
+    <div>Schbang · Internal Finance Tool</div>
+    <div>Projections · Not Investment Advice</div>
+  </footer>
+</div>
+
+<script>
+// ============ STATE ============
+const state = {
+  monthly: 50000,
+  years: 20,
+  rate: 12,
+  stepup: 0,
+  withdrawals: [] // {year, amount}
+};
+
+// ============ FORMAT HELPERS ============
+const fmtINR = (n) => {
+  if (!isFinite(n)) return "0";
+  const abs = Math.abs(n);
+  if (abs >= 1e7) return (n / 1e7).toFixed(2) + " Cr";
+  if (abs >= 1e5) return (n / 1e5).toFixed(2) + " L";
+  if (abs >= 1e3) return (n / 1e3).toFixed(1) + " K";
+  return Math.round(n).toLocaleString('en-IN');
+};
+
+const fmtFull = (n) => "₹" + Math.round(n).toLocaleString('en-IN');
+
+// ============ COMPUTE ENGINE ============
+function compute() {
+  const monthlyRate = state.rate / 100 / 12;
+  const totalMonths = state.years * 12;
+  let corpus = 0;
+  let totalInvested = 0;
+  let totalWithdrawn = 0;
+  let currentMonthly = state.monthly;
+  let peakCorpus = 0;
+  let peakYear = 0;
+
+  const monthlyData = [];
+  const yearlyData = [];
+
+  let yearStartCorpus = 0;
+  let yearInvested = 0;
+  let yearGains = 0;
+  let yearWithdrawn = 0;
+
+  for (let m = 1; m <= totalMonths; m++) {
+    const yearIdx = Math.ceil(m / 12);
+
+    // Step-up at start of each year (after year 1)
+    if (m > 1 && (m - 1) % 12 === 0) {
+      currentMonthly = currentMonthly * (1 + state.stepup / 100);
+    }
+
+    if (m % 12 === 1) {
+      yearStartCorpus = corpus;
+      yearInvested = 0;
+      yearGains = 0;
+      yearWithdrawn = 0;
+    }
+
+    // Gain on existing corpus
+    const gain = corpus * monthlyRate;
+    corpus += gain;
+    yearGains += gain;
+
+    // Contribution
+    corpus += currentMonthly;
+    totalInvested += currentMonthly;
+    yearInvested += currentMonthly;
+
+    // Withdrawals at end of year
+    let withdrawalThisMonth = 0;
+    if (m % 12 === 0) {
+      const wds = state.withdrawals.filter(w => w.year === yearIdx);
+      for (const w of wds) {
+        const take = Math.min(w.amount, corpus);
+        corpus -= take;
+        totalWithdrawn += take;
+        yearWithdrawn += take;
+        withdrawalThisMonth += take;
+      }
+    }
+
+    if (corpus > peakCorpus) {
+      peakCorpus = corpus;
+      peakYear = yearIdx;
+    }
+
+    monthlyData.push({
+      month: m,
+      year: yearIdx,
+      corpus,
+      invested: totalInvested,
+      withdrawal: withdrawalThisMonth
+    });
+
+    if (m % 12 === 0) {
+      yearlyData.push({
+        year: yearIdx,
+        invested: yearInvested,
+        cumulativeInvested: totalInvested,
+        gains: yearGains,
+        withdrawn: yearWithdrawn,
+        corpus
+      });
+    }
+  }
+
+  return {
+    finalCorpus: corpus,
+    totalInvested,
+    totalGains: corpus + totalWithdrawn - totalInvested,
+    totalWithdrawn,
+    peakCorpus,
+    peakYear,
+    totalMonths,
+    monthlyData,
+    yearlyData
+  };
+}
+
+// ============ RENDER STATS ============
+function renderStats(r) {
+  document.getElementById('finalValue').textContent = fmtINR(r.finalCorpus);
+  document.getElementById('totalInvested').textContent = fmtFull(r.totalInvested);
+  document.getElementById('totalGains').textContent = fmtFull(r.totalGains);
+  document.getElementById('totalWithdrawn').textContent = fmtFull(r.totalWithdrawn);
+
+  const multiple = r.totalInvested > 0 ? (r.finalCorpus + r.totalWithdrawn) / r.totalInvested : 0;
+  document.getElementById('multipleVal').textContent = multiple.toFixed(2) + "×";
+
+  // XIRR approximation via effective CAGR on total value
+  const years = state.years;
+  const effCAGR = r.totalInvested > 0
+    ? (Math.pow((r.finalCorpus + r.totalWithdrawn) / r.totalInvested, 1 / (years / 2)) - 1) * 100
+    : 0;
+  document.getElementById('cagrDelta').textContent = "Approx IRR " + effCAGR.toFixed(1) + "%";
+
+  document.getElementById('totalMonths').textContent = r.totalMonths;
+  document.getElementById('sipSummary').textContent =
+    fmtFull(state.monthly) + "/mo" + (state.stepup > 0 ? ` + ${state.stepup}% step-up` : "");
+
+  document.getElementById('peakVal').textContent = fmtINR(r.peakCorpus);
+  document.getElementById('peakYear').textContent = "Year " + r.peakYear;
+}
+
+// ============ RENDER CHART ============
+function renderChart(r) {
+  const svg = document.getElementById('chart');
+  svg.innerHTML = '';
+  const W = 800, H = 360;
+  const pad = { t: 20, r: 20, b: 40, l: 60 };
+  const iw = W - pad.l - pad.r;
+  const ih = H - pad.t - pad.b;
+
+  const data = r.monthlyData;
+  if (!data.length) return;
+
+  const maxVal = Math.max(...data.map(d => d.corpus), r.peakCorpus) * 1.05;
+  const maxInv = Math.max(...data.map(d => d.invested));
+
+  const x = (i) => pad.l + (i / (data.length - 1)) * iw;
+  const y = (v) => pad.t + ih - (v / maxVal) * ih;
+
+  // Grid lines
+  const gridNS = "http://www.w3.org/2000/svg";
+  for (let i = 0; i <= 4; i++) {
+    const gy = pad.t + (ih / 4) * i;
+    const line = document.createElementNS(gridNS, 'line');
+    line.setAttribute('x1', pad.l);
+    line.setAttribute('x2', W - pad.r);
+    line.setAttribute('y1', gy);
+    line.setAttribute('y2', gy);
+    line.setAttribute('stroke', '#0a0a0a');
+    line.setAttribute('stroke-opacity', '0.08');
+    svg.appendChild(line);
+
+    const val = maxVal * (1 - i / 4);
+    const txt = document.createElementNS(gridNS, 'text');
+    txt.setAttribute('x', pad.l - 10);
+    txt.setAttribute('y', gy + 4);
+    txt.setAttribute('text-anchor', 'end');
+    txt.setAttribute('font-family', 'JetBrains Mono, monospace');
+    txt.setAttribute('font-size', '10');
+    txt.setAttribute('fill', '#6b6658');
+    txt.textContent = fmtINR(val);
+    svg.appendChild(txt);
+  }
+
+  // X-axis year labels
+  const yearStep = Math.max(1, Math.ceil(state.years / 8));
+  for (let yr = 0; yr <= state.years; yr += yearStep) {
+    const idx = Math.min(data.length - 1, yr * 12 - 1);
+    if (idx < 0) continue;
+    const xp = x(idx);
+    const txt = document.createElementNS(gridNS, 'text');
+    txt.setAttribute('x', xp);
+    txt.setAttribute('y', H - pad.b + 20);
+    txt.setAttribute('text-anchor', 'middle');
+    txt.setAttribute('font-family', 'JetBrains Mono, monospace');
+    txt.setAttribute('font-size', '10');
+    txt.setAttribute('fill', '#6b6658');
+    txt.textContent = "Y" + yr;
+    svg.appendChild(txt);
+  }
+
+  // Build area: invested (cream) from bottom
+  let investedPath = `M ${pad.l} ${pad.t + ih}`;
+  data.forEach((d, i) => {
+    investedPath += ` L ${x(i)} ${y(d.invested)}`;
+  });
+  investedPath += ` L ${x(data.length - 1)} ${pad.t + ih} Z`;
+  const invArea = document.createElementNS(gridNS, 'path');
+  invArea.setAttribute('d', investedPath);
+  invArea.setAttribute('fill', '#e8e3d6');
+  invArea.setAttribute('stroke', '#0a0a0a');
+  invArea.setAttribute('stroke-width', '1');
+  svg.appendChild(invArea);
+
+  // Corpus area (accent, from invested line up to corpus)
+  let corpusPath = `M ${pad.l} ${y(data[0].corpus)}`;
+  data.forEach((d, i) => {
+    corpusPath += ` L ${x(i)} ${y(d.corpus)}`;
+  });
+  // back down along invested line
+  for (let i = data.length - 1; i >= 0; i--) {
+    corpusPath += ` L ${x(i)} ${y(data[i].invested)}`;
+  }
+  corpusPath += ' Z';
+  const corpusArea = document.createElementNS(gridNS, 'path');
+  corpusArea.setAttribute('d', corpusPath);
+  corpusArea.setAttribute('fill', '#c9472b');
+  corpusArea.setAttribute('fill-opacity', '0.85');
+  svg.appendChild(corpusArea);
+
+  // Corpus top line
+  let topLine = `M ${x(0)} ${y(data[0].corpus)}`;
+  data.forEach((d, i) => {
+    topLine += ` L ${x(i)} ${y(d.corpus)}`;
+  });
+  const topPath = document.createElementNS(gridNS, 'path');
+  topPath.setAttribute('d', topLine);
+  topPath.setAttribute('fill', 'none');
+  topPath.setAttribute('stroke', '#0a0a0a');
+  topPath.setAttribute('stroke-width', '2');
+  svg.appendChild(topPath);
+
+  // Withdrawal markers
+  data.forEach((d, i) => {
+    if (d.withdrawal > 0) {
+      const line = document.createElementNS(gridNS, 'line');
+      line.setAttribute('x1', x(i));
+      line.setAttribute('x2', x(i));
+      line.setAttribute('y1', pad.t);
+      line.setAttribute('y2', pad.t + ih);
+      line.setAttribute('stroke', '#b8933c');
+      line.setAttribute('stroke-width', '2');
+      line.setAttribute('stroke-dasharray', '4 3');
+      svg.appendChild(line);
+
+      const dot = document.createElementNS(gridNS, 'circle');
+      dot.setAttribute('cx', x(i));
+      dot.setAttribute('cy', y(d.corpus));
+      dot.setAttribute('r', 5);
+      dot.setAttribute('fill', '#b8933c');
+      dot.setAttribute('stroke', '#0a0a0a');
+      dot.setAttribute('stroke-width', '1.5');
+      svg.appendChild(dot);
+
+      const lbl = document.createElementNS(gridNS, 'text');
+      lbl.setAttribute('x', x(i));
+      lbl.setAttribute('y', pad.t - 6);
+      lbl.setAttribute('text-anchor', 'middle');
+      lbl.setAttribute('font-family', 'JetBrains Mono, monospace');
+      lbl.setAttribute('font-size', '9');
+      lbl.setAttribute('fill', '#b8933c');
+      lbl.setAttribute('font-weight', '500');
+      lbl.textContent = "−" + fmtINR(d.withdrawal);
+      svg.appendChild(lbl);
+    }
+  });
+}
+
+// ============ RENDER TABLE ============
+function renderTable(r) {
+  const tbody = document.getElementById('tableBody');
+  tbody.innerHTML = '';
+  r.yearlyData.forEach(row => {
+    const tr = document.createElement('tr');
+    if (row.withdrawn > 0) tr.classList.add('withdrawal-row-table');
+    tr.innerHTML = `
+      <td>Y${row.year}</td>
+      <td class="num">${fmtFull(row.invested)}</td>
+      <td class="num">${fmtFull(row.cumulativeInvested)}</td>
+      <td class="num">${fmtFull(row.gains)}</td>
+      <td class="num">${row.withdrawn > 0 ? '−' + fmtFull(row.withdrawn) : '—'}</td>
+      <td class="num"><strong>${fmtFull(row.corpus)}</strong></td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+// ============ WITHDRAWALS UI ============
+function renderWithdrawals() {
+  const list = document.getElementById('withdrawalsList');
+  list.innerHTML = '';
+  state.withdrawals.forEach((w, idx) => {
+    const row = document.createElement('div');
+    row.className = 'withdrawal-row';
+    row.innerHTML = `
+      <input type="number" min="1" max="${state.years}" value="${w.year}" data-field="year" data-idx="${idx}" placeholder="Year" />
+      <div class="w-input-wrap">
+        <span class="prefix w-prefix">₹</span>
+        <input type="number" min="0" step="10000" value="${w.amount}" data-field="amount" data-idx="${idx}" placeholder="Amount" class="w-amt" />
+      </div>
+      <button class="remove-btn" data-idx="${idx}" aria-label="Remove">×</button>
+    `;
+    list.appendChild(row);
+  });
+
+  list.querySelectorAll('input').forEach(inp => {
+    inp.addEventListener('input', (e) => {
+      const idx = +e.target.dataset.idx;
+      const field = e.target.dataset.field;
+      state.withdrawals[idx][field] = +e.target.value || 0;
+      update();
+    });
+  });
+
+  list.querySelectorAll('.remove-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      const idx = +e.target.dataset.idx;
+      state.withdrawals.splice(idx, 1);
+      renderWithdrawals();
+      update();
+    });
+  });
+}
+
+// ============ UPDATE ============
+function update() {
+  const r = compute();
+  renderStats(r);
+  renderChart(r);
+  renderTable(r);
+}
+
+// ============ WIRE INPUTS ============
+document.getElementById('monthly').addEventListener('input', (e) => {
+  state.monthly = +e.target.value || 0;
+  update();
+});
+
+document.getElementById('years').addEventListener('input', (e) => {
+  state.years = +e.target.value;
+  document.getElementById('yearsDisplay').textContent = state.years;
+  update();
+});
+
+document.getElementById('rate').addEventListener('input', (e) => {
+  state.rate = +e.target.value;
+  document.getElementById('rateDisplay').textContent = state.rate;
+  update();
+});
+
+document.getElementById('stepup').addEventListener('input', (e) => {
+  state.stepup = +e.target.value;
+  document.getElementById('stepupDisplay').textContent = state.stepup;
+  update();
+});
+
+document.getElementById('addWithdrawal').addEventListener('click', () => {
+  const defaultYear = Math.min(state.years, Math.max(1, Math.floor(state.years / 2)));
+  state.withdrawals.push({ year: defaultYear, amount: 500000 });
+  renderWithdrawals();
+  update();
+});
+
+// ============ INIT ============
+renderWithdrawals();
+update();
+</script>
+</body>
+</html>
